@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pink story dice</title>
+<meta name="claude:search" content="A pink dice roller that builds a random romantic story prompt: who she meets, where, what she wears, her mood and a twist, with optional dice for a sweet rule, a playful oopsie and how the night ends. Tap a die to re-roll just that one, then copy the prompt. Soft pink board with white dice, like a story cube or scenario generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd3e4,#2a0f1e);--ink:light-dark(#3a0d24,#ffe3ee);--deep:light-dark(#b0195f,#ff7fb5);--die:light-dark(#fff,#3d1a2c);--soft:light-dark(#ffe9f1,#3a1528);--shade:light-dark(#e9a3bf,#14060d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px)}
+h1{font:400 clamp(34px,6vw,52px)/1.05 Pacifico,cursive;color:var(--deep);margin:0 0 6px}
+p.sub{margin:0 0 22px;font-size:17px}
+.tiers{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer;background:var(--die);color:var(--deep);box-shadow:0 3px 0 var(--shade)}
+button[aria-pressed=true],button.main{background:var(--deep);color:var(--die)}
+button:focus-visible,.die:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.die{all:unset;box-sizing:border-box;cursor:pointer;background:var(--die);border-radius:22px;padding:16px 18px 18px;min-height:132px;box-shadow:0 8px 0 var(--shade);display:flex;flex-direction:column;gap:6px;position:relative}
+.die small{font-size:13px;font-weight:800;color:var(--deep)}
+.die b{font-size:19px;line-height:1.25;font-weight:700}
+.die i{position:absolute;top:14px;right:16px;display:grid;grid-template-columns:repeat(3,6px);gap:3px}
+.die i span{width:6px;height:6px;border-radius:50%;background:var(--deep);opacity:.25}
+.die i span.on{opacity:1}
+.die.extra{background:var(--soft)}
+.roll{animation:wob .35s ease}
+@keyframes wob{30%{transform:rotate(-4deg) scale(.96)}70%{transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.roll{animation:none}}
+.story{margin-top:30px;background:var(--die);border-radius:22px;padding:20px 22px;box-shadow:0 8px 0 var(--shade)}
+.story h2{margin:0 0 8px;font-size:18px;color:var(--deep)}
+.story p{margin:0 0 16px;font-size:17px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#msg{font-weight:700;color:var(--deep)}
+</style>
+</head>
+<body>
+<main>
+<h1>Pink story dice</h1>
+<p class="sub">Pick how many dice, tap any die to re-roll it, then copy the story prompt.</p>
+<div class="tiers" id="tiers">
+<button data-n="5" aria-pressed="true">Roll 5: the date</button>
+<button data-n="6" aria-pressed="false">Roll 6: + a rule</button>
+<button data-n="7" aria-pressed="false">Roll 7: + an oopsie</button>
+<button data-n="8" aria-pressed="false">Roll 8: + the ending</button>
+</div>
+<div class="board" id="board"></div>
+<section class="story">
+<h2>Tonight's story</h2>
+<p id="text"></p>
+<div class="row"><button class="main" id="again">Roll them all again</button><button id="copy">Copy prompt</button><span id="msg" role="status"></span></div>
+</section>
+</main>
+<script>
+{
+const D=[
+{k:'who',l:'She meets',v:['a tall stranger at the bar','her strict new boss','the charming waiter','the photographer on set','a personal shopper','her dance teacher','the chauffeur','an old flame','the handsome man next door','a Mistress from the club','a gentleman at the opera','the hotel concierge','a famous DJ','the yacht captain','a silver-haired professor','the barista who knows her order','a masked man at a ball','the ski instructor','a strict etiquette tutor','her best friend\'s big brother']},
+{k:'where',l:'Where',v:['a snowy rooftop bar','a candlelit restaurant','his kitchen at dawn','a boutique fitting room','a lift stuck between floors','a rainy taxi ride','a gala ballroom','a cosy mountain cabin','a beach at sunset','a hotel suite','a pink beauty salon','a quiet art gallery','a Christmas market','under the mistletoe','a jazz club after midnight','the back seat of a limo','a private yacht','a lingerie boutique','a library after closing','a garden party','a masked ball','a cosy ski chalet','a fancy hair salon','the dance floor at a wedding']},
+{k:'wear',l:'She wears',v:['a sheer black top and a silky skirt','a pink satin slip dress','only his shirt','a tight little black dress','pearls and a pastel twin-set','a lace blouse and a pencil skirt','a fluffy pink sweater and a tiny skirt','a red wrap dress','a silk robe and heels','a velvet dress and stockings','a Santa-red velvet minidress','a pink bodycon and white boots','a satin blouse and a tiny pleated skirt','a sequin party dress','a backless evening gown','a cashmere sweater dress','a bunny-ear headband and a fluffy dress','a white sundress and sandals','a maid-style dress with a lace apron','a tight pencil dress and pearls']},
+{k:'mood',l:'She feels',v:['shy and blushing','cheeky and bold','fluffy and floaty','giddy and squirmy','sweet and obedient','nervous and excited','dreamy and dizzy','pretty and pampered','flirty and teasing','soft and sleepy','tipsy and giggly','eager to please']},
+{k:'twist',l:'Twist',v:['he orders for her','she may only giggle','someone is watching','a text from miss arrives','she spills her drink','he gives her a new name for the night','he chooses her lipstick','every ask needs a pretty please','a camera flashes','he takes her phone','she forgets why she came','she may not sit until he says so','he fixes her lipstick with his thumb','the lights go out','her heel breaks','he whispers what she\'ll wear tomorrow','she gets lost and he finds her','a slow song starts','he ties a ribbon round her wrist','she has to count to ten and gets lost at four','someone she knows walks in','he writes his name on her hand','the snow traps them in','he makes her twirl for him']},
+{k:'rule',l:'Her rule',x:1,v:["only 'yes, sir'","the word 'but' is gone",'a curtsey before she sits','hands in her lap','eyes down until he speaks',"call him 'handsome' every line",'tiny words only','ask before every sip','giggle before every answer','he picks every choice','she says pretty please for everything','no looking at her phone','she twirls her hair when she\'s nervous','thank yous end in a curtsey','she follows one step behind','legs crossed at all times']},
+{k:'oops',l:'If she slips',x:1,v:["he picks tomorrow's outfit",'a pink bow in her hair all night',"write 'thinking is for boys' ten times",'one extra curtsey','he keeps her phone till morning','she sits on her hands','oopsie out loud, and a giggle','no dessert for this bimbo','she wears his choice of lipstick for a week','a blush-pink note pinned to her dress',"she says 'this bimbo is sorry' and pouts",'he sends her to stand in the corner, pretty','three twirls on command','she loses a word for the night','a sweet little pat and a firm look','her nails get painted his favourite colour']},
+{k:'end',l:'The ending',x:1,v:['fade to black','a soft morning after in his shirt','breakfast in bed','he sends roses the next day','a goodnight kiss at her door','she wakes up with his note on the pillow','he asks for a second date','a slow dance in the snow','a sleepy taxi ride home','he keeps her for the whole weekend']}];
+const pick=a=>Math.floor(Math.random()*a.length);
+const pips=n=>[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n%6];
+let S={n:5,r:D.map(d=>pick(d.v))};
+const board=document.getElementById('board'),text=document.getElementById('text'),msg=document.getElementById('msg');
+const prompt=()=>{const g=k=>{const i=D.findIndex(d=>d.k==k);return D[i].v[S.r[i]]};let t=`She meets ${g('who')} at ${g('where')}. She wears ${g('wear')} and feels ${g('mood')}. Twist: ${g('twist')}.`;if(S.n>5)t+=` Her rule: ${g('rule')}.`;if(S.n>6)t+=` If she slips: ${g('oops')}.`;if(S.n>7)t+=` The ending: ${g('end')}.`;return t+' Keep it sweet and teasing, and fade to black when it gets hot.'};
+const draw=(roll)=>{board.innerHTML=D.slice(0,S.n).map((d,i)=>{const p=pips(S.r[i]);return `<button class="die${d.x?' extra':''}${roll===i||roll===-1?' roll':''}" data-i="${i}" aria-label="${d.l}: ${d.v[S.r[i]]}. Tap to re-roll"><i>${[...Array(9)].map((_,j)=>`<span class="${p.includes(j)?'on':''}"></span>`).join('')}</i><small>${d.l}</small><b>${d.v[S.r[i]]}</b></button>`}).join('');text.textContent=prompt();document.querySelectorAll('#tiers button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==S.n));msg.textContent=''};
+const reroll=i=>{const v=D[i].v;let n;do n=pick(v);while(v.length>1&&n===S.r[i]);S.r[i]=n};
+board.addEventListener('click',e=>{const b=e.target.closest('.die');if(!b)return;const i=+b.dataset.i;reroll(i);draw(i)});
+document.getElementById('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.n=+b.dataset.n;D.forEach((_,i)=>reroll(i));draw(-1)});
+document.getElementById('again').addEventListener('click',()=>{D.forEach((_,i)=>reroll(i));draw(-1)});
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text.textContent);msg.textContent='Copied'}catch(e){msg.textContent='Select the text above to copy it'}});
+const start=d=>{if(d&&d.r&&d.r.length===D.length)S=d;draw(-1)};
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
